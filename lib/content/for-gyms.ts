@@ -35,6 +35,30 @@ export const forGyms = {
       "Redprint puts a branded tag on every machine in your gym. Members tap to train, and you get the engagement and equipment data behind it.",
   },
 
+  floor: {
+    badge: "Coming soon",
+    heading: "See your floor the way members use it.",
+    subhead:
+      "Every tap lands on a 3D model of your gym. Spot the machines that carry the floor, the ones nobody touches, and the ones that need a fix.",
+    scenes: [
+      {
+        id: "heat",
+        label: "Usage heat map",
+        description: "Thirty days of taps, drawn on your own floor plan.",
+      },
+      {
+        id: "machine",
+        label: "Machine profiles",
+        description: "Hours, sessions and tag health for every machine.",
+      },
+      {
+        id: "status",
+        label: "Maintenance at a glance",
+        description: "Reported issues and weak tags, pinned where they are.",
+      },
+    ] as { id: "heat" | "machine" | "status"; label: string; description: string }[],
+  },
+
   features: {
     heading: "What your gym gets out of a tag.",
   },
