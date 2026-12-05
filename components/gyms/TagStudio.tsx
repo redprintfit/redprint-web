@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 import { RedprintTag, type TagDesign } from "@/components/gyms/RedprintTag";
 import { Eyebrow, Reveal } from "@/components/gyms/GymUI";
 import { designerUrlWithDraft } from "@/lib/gyms/tagDraft";
+import { track } from "@/lib/analytics/track";
 import { luminance, normalizeHex } from "@/lib/gyms/tag";
 import { analyzeLogo, pickTreatment, type LogoAnalysis } from "@/lib/gyms/logoContrast";
 import { darken } from "@/lib/content/orgs";
@@ -182,12 +183,15 @@ export function TagStudio() {
             ? json.message
             : "We couldn't read that website. Try the full address.",
         );
+        track("tag_preview", { result: "failed" });
         return;
       }
       setBrand(json as BrandResponse);
       lookedUpRef.current = url.trim();
+      track("tag_preview", { result: "shown" });
     } catch {
       setError("Something went wrong reaching our server. Please try again.");
+      track("tag_preview", { result: "failed" });
     } finally {
       setLoading(false);
     }
@@ -207,6 +211,7 @@ export function TagStudio() {
       return;
     }
     if (variants.length < 2) return;
+    track("tag_regenerate");
     setRegenerating(true);
     window.setTimeout(() => {
       setVariantIndex((i) => (i + 1) % variants.length);
@@ -291,6 +296,7 @@ export function TagStudio() {
                     href={editHref ?? undefined}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => track("order_tags_click", { location: "studio" })}
                     className={buttonBase}
                     style={{ background: "var(--gym-accent)", color: "var(--gym-accent-ink)" }}
                   >

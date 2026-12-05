@@ -26,6 +26,11 @@ export default function EmailPreviewPage() {
       label: "Owner auto-reply",
       sub: "Sent to submitter when role = owner.",
     },
+    {
+      key: "weekly",
+      label: "Weekly site report",
+      sub: "Sent every Sunday to WEEKLY_REPORT_EMAIL. Shown here with a made-up week.",
+    },
   ];
 
   return (

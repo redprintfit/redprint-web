@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { designerUrl } from "@/lib/gyms/tagDraft";
+import { track } from "@/lib/analytics/track";
 
 /**
  * Shared building blocks for the /for-gyms page: the scroll-reveal
@@ -316,10 +317,13 @@ const ARROW = (
  * is an outbound link rather than an in-page flow.
  */
 export function OrderTagsButton({
+  location,
   className,
   label = "Get Redprint in your gym",
   full = false,
 }: {
+  /** Where on the page this button sits: counted with each click. */
+  location: "hero" | "closing";
   className?: string;
   label?: string;
   full?: boolean;
@@ -329,6 +333,7 @@ export function OrderTagsButton({
       href={designerUrl()}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => track("order_tags_click", { location })}
       className={cn(
         "group inline-flex items-center justify-between gap-3 rounded-xl px-6 py-4 text-[17px] font-bold transition",
         "hover:brightness-110 active:scale-[0.99]",

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { WEB_APP_URL } from "@/lib/constants";
 import { designerUrl } from "@/lib/gyms/tagDraft";
+import { track } from "@/lib/analytics/track";
 import { scrollToAnchor, scrollToTop, scrollToVh } from "@/lib/lenis";
 import { SCROLL_TARGETS } from "@/lib/scrollTargets";
 import { DownloadModal } from "@/components/DownloadModal";
@@ -86,13 +87,13 @@ export function Nav() {
     ? [
         { label: "Design your tag", onClick: () => scrollToAnchor("design-your-tag") },
         { label: "What you get", onClick: () => scrollToAnchor("features") },
-        { label: "Order your tags", href: designerUrl(), newWindow: true },
+        { label: "Order your tags", href: designerUrl(), newWindow: true, onClick: () => track("order_tags_click", { location: "menu" }) },
         { label: "Contact us", onClick: () => setContactOpen(true) },
       ]
     : [
         { label: "How it works", onClick: onMobileHowItWorks },
         { label: "Testimonials", onClick: onMobileTestimonials },
-        { label: "For gyms", href: "/for-gyms" },
+        { label: "For gyms", href: "/for-gyms", onClick: () => track("for_gyms_click", { location: "menu" }) },
         { label: "Contact us", onClick: () => setContactOpen(true) },
         { label: "Download the app", onClick: () => setDownloadOpen(true) },
       ];
@@ -160,6 +161,7 @@ export function Nav() {
             </Link>
             <Link
               href="/for-gyms"
+              onClick={() => track("for_gyms_click", { location: "nav" })}
               className="text-fg-base hover:text-fg-base/70 text-sm font-semibold transition"
             >
               For gyms
@@ -172,6 +174,7 @@ export function Nav() {
               href={designerUrl()}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => track("order_tags_click", { location: "nav" })}
               className="border-fg-base/30 text-fg-base hover:bg-fg-base/10 inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold transition"
             >
               Order tags
@@ -187,6 +190,7 @@ export function Nav() {
           )}
           <a
             href={WEB_APP_URL}
+            onClick={() => track("sign_in_click", { location: "nav" })}
             className="bg-fg-base text-bg-base hover:bg-fg-base/90 inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition"
           >
             Sign in
@@ -202,6 +206,7 @@ export function Nav() {
             href={designerUrl()}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track("order_tags_click", { location: "nav_mobile" })}
             className="bg-fg-base text-bg-base hover:bg-fg-base/90 inline-flex items-center rounded-full px-3.5 py-2 text-sm font-semibold transition"
           >
             Order tags
