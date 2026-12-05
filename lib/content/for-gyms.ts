@@ -14,7 +14,9 @@ export type PhoneScreenKey =
 
 export type FeatureMedia =
   | { kind: "phone"; screen: PhoneScreenKey }
-  | { kind: "dashboard"; variant: "usage" | "messages" | "maintenance" };
+  | { kind: "dashboard"; variant: "messages" | "maintenance" }
+  /** The 3D floor model under its usage heat. */
+  | { kind: "floor" };
 
 export type GymFeature = {
   id: string;
@@ -36,10 +38,7 @@ export const forGyms = {
   },
 
   floor: {
-    badge: "Coming soon",
     heading: "See your floor the way members use it.",
-    subhead:
-      "Every tap lands on a 3D model of your gym. Spot the machines that carry the floor, the ones nobody touches, and the ones that need a fix.",
     scenes: [
       {
         id: "heat",
@@ -91,7 +90,7 @@ export const forGyms = {
       label: "Equipment data",
       title: "See which machines earn their floor space",
       description: "Every tap is a data point: busiest hours, untouched equipment, your next purchase.",
-      media: { kind: "dashboard", variant: "usage" },
+      media: { kind: "floor" },
     },
     {
       id: "challenges",

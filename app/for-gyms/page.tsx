@@ -34,8 +34,8 @@ export default function ForGymsPage() {
 
       <div className="relative">
         <GymHero />
-        <TagStudio />
         <FloorShowcase />
+        <TagStudio />
         <GymFeatures />
         <GymClosing />
       </div>

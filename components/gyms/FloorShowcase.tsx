@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Reveal } from "@/components/gyms/GymUI";
+import { Grain } from "@/components/effects/Grain";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/lib/useTheme";
 import { forGyms } from "@/lib/content/for-gyms";
@@ -62,7 +63,7 @@ type Anchor = {
 };
 
 const yOf = (f: Facility, m: Machine) => ((f.floors.find((fl) => fl.id === m.floorId)?.level ?? 1) - 1) * STORY;
-const topOf = (f: Facility, m: Machine): [number, number, number] => [m.x, yOf(f, m) + (MODELS[m.modelId]?.size[2] ?? 1.4), m.y];
+export const topOf = (f: Facility, m: Machine): [number, number, number] => [m.x, yOf(f, m) + (MODELS[m.modelId]?.size[2] ?? 1.4), m.y];
 
 export function FloorShowcase() {
   const facility = useMemo(() => buildSampleFacility(), []);
@@ -232,25 +233,22 @@ export function FloorShowcase() {
   const on = (s: SceneId) => ready && id === s;
 
   return (
-    <section id="floor" className="relative px-6 py-24 sm:px-10 md:py-28">
-      <div className="mx-auto max-w-[1240px]">
+    <section
+      id="floor"
+      // The hero's surface carried on: true black / true white under a still
+      // grain, with a hairline before the paper-textured page resumes below.
+      className="relative overflow-hidden bg-black px-6 py-24 light:bg-white sm:px-10 md:py-28"
+      style={{ borderBottom: "1px solid var(--gym-border)" }}
+    >
+      <Grain position="absolute" zIndex={0} opacity={0.1} blendMode={isDark ? "screen" : "multiply"} isStatic />
+      <div className="relative z-10 mx-auto max-w-[1240px]">
         <Reveal className="mx-auto max-w-[760px] text-center">
-          <span
-            className="font-body inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em]"
-            style={{ border: "1px solid var(--gym-border)", color: "var(--gym-muted)" }}
-          >
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--gym-accent)" }} />
-            {forGyms.floor.badge}
-          </span>
           <h2
-            className="mt-5 text-[2.1rem] font-black leading-[1.05] tracking-tight sm:text-[2.75rem]"
+            className="text-[2.1rem] font-black leading-[1.05] tracking-tight sm:text-[2.75rem]"
             style={{ fontWeight: 900, color: "var(--gym-fg)" }}
           >
             {forGyms.floor.heading}
           </h2>
-          <p className="font-body mx-auto mt-4 max-w-[600px] text-[16px] leading-relaxed" style={{ color: "var(--gym-muted)" }}>
-            {forGyms.floor.subhead}
-          </p>
         </Reveal>
 
         <Reveal delay={0.08} className="mt-12">
@@ -258,7 +256,7 @@ export function FloorShowcase() {
             {/* The stage. */}
             <div
               className={cn(
-                "relative h-[440px] overflow-hidden rounded-3xl bg-[#060606] light:bg-[#f3f0ea] sm:h-[560px] lg:h-[660px]",
+                "relative h-[440px] overflow-hidden rounded-3xl bg-[#060606] light:bg-white sm:h-[560px] lg:h-[660px]",
                 failed && "hidden",
               )}
               style={{ border: "1px solid var(--gym-border)" }}
@@ -418,7 +416,7 @@ function FloorLabel({ anchor, show, below, children }: { anchor: string; show: b
   );
 }
 
-function Callout({
+export function Callout({
   anchor,
   show,
   delay,
@@ -570,7 +568,7 @@ const PanelTitle = ({ children, right }: { children: React.ReactNode; right?: st
   </div>
 );
 
-function BusiestPanel({ facility, live }: { facility: Facility; live: boolean }) {
+export function BusiestPanel({ facility, live }: { facility: Facility; live: boolean }) {
   const top = useMemo(() => [...facility.machines].sort((a, b) => b.hours - a.hours).slice(0, 5), [facility]);
   const max = top[0].hours;
   const hours = ["6a", "", "", "9a", "", "", "12p", "", "", "3p", "", "", "6p", "", "", "9p", ""];

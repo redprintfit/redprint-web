@@ -149,6 +149,31 @@ function mergeModel(root: THREE.Object3D): Merged {
   return { light: make(acc.light), dark: make(acc.dark) };
 }
 
+/*
+ * Each model is fetched and flattened once for the page, however many
+ * stages draw it (the showcase, and the small one in the features
+ * grid). The geometries are shared: every renderer keeps its own GPU
+ * copy, so a stage that goes away takes only its own with it. They are
+ * never disposed here.
+ */
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const merged = new Map<string, Promise<Merged | null>>();
+function loadMerged(modelId: string): Promise<Merged | null> {
+  let hit = merged.get(modelId);
+  if (!hit) {
+    hit = loader.loadAsync(`/equipment-models/models/${modelId}.glb`).then(
+      (gltf) => mergeModel(gltf.scene),
+      (err) => {
+        console.error(`[floor showcase] model ${modelId} failed to load:`, err);
+        merged.delete(modelId); // let a later stage try again
+        return null;
+      },
+    );
+    merged.set(modelId, hit);
+  }
+  return hit;
+}
+
 function slabMesh(floor: Floor, y: number) {
   const shape = new THREE.Shape(floor.outline.map(([x, z]) => new THREE.Vector2(x, -z)));
   const geom = new THREE.ExtrudeGeometry(shape, { depth: SLAB, bevelEnabled: false });
@@ -361,7 +386,6 @@ export function createStage(opts: StageOptions): Stage | null {
   const delayOf = (m: Machine) => 0.9 * (Math.hypot(m.x - doorAt[0], m.y - doorAt[1]) / far) + (floorById.get(m.floorId)!.level - 1) * 0.35;
   const INTRO = 2.0; // seconds until the last machine has landed
 
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   let disposed = false;
   let ready = false;
   let readyAt = 0;
@@ -369,14 +393,11 @@ export function createStage(opts: StageOptions): Stage | null {
   facility.machines.forEach((m) => byModel.set(m.modelId, [...(byModel.get(m.modelId) || []), m]));
   Promise.all(
     [...byModel].map(([modelId, machines]) =>
-      loader.loadAsync(`/equipment-models/models/${modelId}.glb`).then(
-        (gltf) => {
-          if (disposed) return;
-          const merged = mergeModel(gltf.scene);
+      loadMerged(modelId).then((model) => {
+          if (disposed || !model) return;
           const batch: Batch = { meshes: [], machines };
-          ([[merged.light, matLight], [merged.dark, matDark]] as const).forEach(([geom, material]) => {
+          ([[model.light, matLight], [model.dark, matDark]] as const).forEach(([geom, material]) => {
             if (!geom) return;
-            own(geom);
             const mesh = new THREE.InstancedMesh(geom, material, machines.length);
             mesh.frustumCulled = false; // one bounding sphere can't speak for copies all over the floor
             mesh.count = 0; // nothing until the intro places them
@@ -385,14 +406,12 @@ export function createStage(opts: StageOptions): Stage | null {
           });
           batches.push(batch);
           if (modelId === focus.modelId) {
-            if (merged.light) hero.add(new THREE.Mesh(merged.light, heroLight));
-            if (merged.dark) hero.add(new THREE.Mesh(merged.dark, heroDark));
+            if (model.light) hero.add(new THREE.Mesh(model.light, heroLight));
+            if (model.dark) hero.add(new THREE.Mesh(model.dark, heroDark));
             hero.position.set(focus.x, yOfMachine(focus), focus.y);
             hero.rotation.y = -(focus.rotation * DEG);
           }
-        },
-        (err) => console.error(`[floor showcase] model ${modelId} failed to load:`, err),
-      ),
+        }),
     ),
   ).then(() => {
     if (disposed) return;
@@ -653,6 +672,9 @@ export function createStage(opts: StageOptions): Stage | null {
       canvas.removeEventListener("webglcontextlost", lost);
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
+      // Hand the GPU memory back now rather than whenever the canvas is collected:
+      // a page can only hold a few WebGL contexts.
+      renderer.forceContextLoss();
     },
   };
 
