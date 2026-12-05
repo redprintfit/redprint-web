@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { darken } from "@/lib/content/orgs";
 import {
   TAG_ASPECT,
+  TAG_BUTTON,
+  TAG_FACE_PATH,
   TAG_PATH,
   TAG_VB_H,
   TAG_VB_W,
@@ -23,18 +25,23 @@ export type TagDesign = {
   secondary?: string | null;
   /** Absolute or same-origin URL of the gym's logo. */
   logoUrl?: string | null;
-  /** How to treat the logo against the tag fill. */
+  /**
+   * How to treat the logo against the tag's face. "white" is the tag's
+   * own look: the logo as a single light mark, the way one is printed
+   * on the physical tag. It only suits a logo whose shape survives being
+   * flattened; "original" keeps its colors.
+   */
   logoTreatment?: "original" | "white" | "dark";
-  /** Bottom label. The physical tags read "Redprint tag". */
-  label?: string;
 };
 
 /**
  * A Redprint tag, rendered live from a brand color pair and a logo.
  *
- * Everything inside the hexagon is sized in `em` against a font-size of
- * `width / 100`, so a single `width` prop scales the mark, the logo box,
- * and the label together without a transform.
+ * The object itself is drawn in SVG: the dark case, the face in the
+ * gym's colors set into it, the button near the top. The logo and the
+ * Redprint mark are laid over the face in HTML, sized in `em` against a
+ * font-size of `width / 100`, so a single `width` prop scales the whole
+ * tag without a transform.
  */
 export function RedprintTag({
   design,
@@ -54,23 +61,24 @@ export function RedprintTag({
    */
   onLogoError?: () => void;
 }) {
-  const gradientId = useId();
+  const id = useId();
 
   const primary = normalizeHex(design.primary) ?? "#d83a3a";
   const secondary = normalizeHex(design.secondary ?? "") ?? darken(primary, 34);
-  // Contrast is judged against the gradient's midpoint, since the mark
-  // sits near the top and the label near the bottom.
+  // Contrast is judged against the gradient's midpoint, where the logo sits.
   const tone = readableOn(mix(primary, secondary, 0.5));
-  const ink = tone === "dark" ? "#12100f" : "#ffffff";
+  // A warm white rather than a pure one, as on the printed tag.
+  const ink = tone === "dark" ? "#14110f" : "#fff7f0";
 
   const height = width / TAG_ASPECT;
   const treatment = design.logoTreatment ?? "original";
   const logoFilter =
     treatment === "white"
-      ? "brightness(0) invert(1)"
+      ? "brightness(0) invert(1) sepia(0.3)"
       : treatment === "dark"
         ? "brightness(0)"
         : undefined;
+  const { cx, cy, r } = TAG_BUTTON;
 
   return (
     <div
@@ -104,61 +112,81 @@ export function RedprintTag({
           inset: 0,
           width: "100%",
           height: "100%",
-          // The tag is a physical object, so it casts a shadow. This is
-          // load-bearing in light mode: the blank (white) tag sits on a
-          // cream page and would otherwise dissolve into it. drop-shadow
-          // follows the hexagon silhouette rather than the bounding box.
-          filter: "drop-shadow(0 10px 20px rgba(23,18,15,0.20))",
+          overflow: "visible",
+          // The tag is a physical object, so it casts a shadow.
+          // drop-shadow follows the hexagon rather than its bounding box.
+          filter: "drop-shadow(0 0.05em 0.08em rgba(0,0,0,0.34))",
+          fontSize: width,
         }}
         aria-hidden
       >
         <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`${id}-face`} x1="0" y1="0" x2="1" y2="1">
             {/* stop-color transitions so a brand change crossfades
                 rather than snapping — the same easing the site uses
                 for its org-tinted background. */}
             <stop offset="0%" stopColor={primary} style={STOP_TRANSITION} />
             <stop offset="100%" stopColor={secondary} style={STOP_TRANSITION} />
           </linearGradient>
+          <linearGradient id={`${id}-case`} x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0%" stopColor="#585b63" />
+            <stop offset="100%" stopColor="#26272b" />
+          </linearGradient>
+          {/* Light falling from the upper left across a matte face. */}
+          <linearGradient id={`${id}-sheen`} x1="0" y1="0" x2="0.8" y2="1">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.2" />
+            <stop offset="55%" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.1" />
+          </linearGradient>
+          <radialGradient id={`${id}-button`} cx="0.36" cy="0.28" r="0.85">
+            <stop offset="0%" stopColor="#5c5d63" />
+            <stop offset="38%" stopColor="#1c1c1f" />
+            <stop offset="100%" stopColor="#050506" />
+          </radialGradient>
+          <filter id={`${id}-soft`} x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="9" />
+          </filter>
+          <filter id={`${id}-glint`} x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2.5" />
+          </filter>
         </defs>
-        <path d={TAG_PATH} fill={`url(#${gradientId})`} />
+
+        {/* The case, with a hairline of light along its rim. */}
+        <path d={TAG_PATH} fill={`url(#${id}-case)`} />
+        <path d={TAG_PATH} fill="none" stroke="#ffffff" strokeOpacity="0.14" strokeWidth="4" />
+
+        {/* The face, set into the case. */}
+        <path d={TAG_FACE_PATH} fill={`url(#${id}-face)`} />
+        <path d={TAG_FACE_PATH} fill={`url(#${id}-sheen)`} />
+        <path d={TAG_FACE_PATH} fill="none" stroke="#000000" strokeOpacity="0.32" strokeWidth="5" />
+
+        {/* The button: its shadow on the face, the dome, a glint. */}
+        <ellipse cx={cx + 4} cy={cy + 16} rx={r + 4} ry={r} fill="#000000" fillOpacity="0.4" filter={`url(#${id}-soft)`} />
+        <circle cx={cx} cy={cy} r={r} fill={`url(#${id}-button)`} />
+        <circle cx={cx} cy={cy} r={r - 1.5} fill="none" stroke="#ffffff" strokeOpacity="0.1" strokeWidth="3" />
+        <ellipse
+          cx={cx - 17}
+          cy={cy - 22}
+          rx={21}
+          ry={10}
+          fill="#ffffff"
+          fillOpacity="0.6"
+          transform={`rotate(-22 ${cx - 17} ${cy - 22})`}
+          filter={`url(#${id}-glint)`}
+        />
       </svg>
 
-      {/* Face content — mark, logo, label. Each is placed absolutely so
-          the logo sits at the true centre of the tag; the mark and label
-          hug the top and bottom edges. */}
+      {/* On the face: the logo at its middle, the Redprint mark at its foot. */}
       <div style={{ position: "absolute", inset: 0, color: ink }}>
-        <div
-          role="img"
-          aria-label="Redprint"
-          style={{
-            position: "absolute",
-            top: "6.5em",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: "10.5em",
-            height: "10.5em",
-            backgroundColor: "currentColor",
-            WebkitMaskImage: "url(/logos/redprint-emblem.png)",
-            WebkitMaskSize: "contain",
-            WebkitMaskRepeat: "no-repeat",
-            WebkitMaskPosition: "center",
-            maskImage: "url(/logos/redprint-emblem.png)",
-            maskSize: "contain",
-            maskRepeat: "no-repeat",
-            maskPosition: "center",
-          }}
-        />
-
         {design.logoUrl ? (
           <div
             style={{
               position: "absolute",
-              top: "50%",
+              top: "53%",
               left: "50%",
               transform: "translate(-50%, -50%)",
-              width: "56em",
-              height: "36em",
+              width: "52em",
+              height: "42em",
             }}
           >
             {/* Outgoing and incoming logos overlap and crossfade, so a
@@ -194,11 +222,11 @@ export function RedprintTag({
           <div
             style={{
               position: "absolute",
-              top: "50%",
+              top: "53%",
               left: "50%",
               transform: "translate(-50%, -50%)",
               width: "52em",
-              height: "30em",
+              height: "32em",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -206,7 +234,7 @@ export function RedprintTag({
             }}
           >
             <svg
-              viewBox="0 0 52 30"
+              viewBox="0 0 52 32"
               aria-hidden
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
             >
@@ -214,7 +242,7 @@ export function RedprintTag({
                 x="0.3"
                 y="0.3"
                 width="51.4"
-                height="29.4"
+                height="31.4"
                 rx="4"
                 fill="none"
                 stroke={tone === "dark" ? "rgba(18,16,15,0.42)" : "rgba(255,255,255,0.5)"}
@@ -239,25 +267,26 @@ export function RedprintTag({
         )}
 
         <div
+          role="img"
+          aria-label="Redprint"
           style={{
             position: "absolute",
-            bottom: "7em",
-            left: 0,
-            right: 0,
-            textAlign: "center",
+            top: "83%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: "9.5em",
+            height: "9.5em",
+            backgroundColor: "currentColor",
+            WebkitMaskImage: "url(/logos/redprint-emblem.png)",
+            WebkitMaskSize: "contain",
+            WebkitMaskRepeat: "no-repeat",
+            WebkitMaskPosition: "center",
+            maskImage: "url(/logos/redprint-emblem.png)",
+            maskSize: "contain",
+            maskRepeat: "no-repeat",
+            maskPosition: "center",
           }}
-        >
-          <span
-            style={{
-              fontSize: "5.4em",
-              fontWeight: 600,
-              letterSpacing: "-0.01em",
-              opacity: 0.62,
-            }}
-          >
-            {design.label ?? "Redprint tag"}
-          </span>
-        </div>
+        />
       </div>
     </div>
   );

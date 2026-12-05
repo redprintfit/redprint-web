@@ -6,7 +6,7 @@ import { PhoneFrame } from "@/components/phone/PhoneFrame";
 import { CommunityView } from "@/components/phone/screens/CommunityView";
 import { DASHBOARD_ASPECT, DashboardPanel } from "@/components/gyms/DashboardPanel";
 import { RedprintTag } from "@/components/gyms/RedprintTag";
-import { Eyebrow, TypedHero, OrderTagsButton, Reveal } from "@/components/gyms/GymUI";
+import { TypedHero, OrderTagsButton, Reveal } from "@/components/gyms/GymUI";
 import { Grain } from "@/components/effects/Grain";
 import { TAG_ASPECT } from "@/lib/gyms/tag";
 import { useTheme } from "@/lib/useTheme";
@@ -67,9 +67,7 @@ export function GymHero() {
       <div className="relative z-10 mx-auto grid max-w-[1240px] items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,640px)] lg:gap-10">
         {/* Pitch */}
         <Reveal>
-          <Eyebrow>For gym owners and managers</Eyebrow>
           <TypedHero
-            className="mt-5"
             lines={forGyms.hero.headline}
             speed={26}
             onComplete={() => setTyped(true)}
@@ -129,6 +127,14 @@ const TAG_X = BOX_W - PHONE_W - GAP - TAG_W;
 const DASH_Y = PHONE_H - DASH_H;
 const PHONE_X = BOX_W - PHONE_W;
 
+/**
+ * Partners whose logo reads as a single-colour silhouette. Checked by
+ * eye against every logo in /public/logos: the others are badges,
+ * shields or mascots that flatten into a shape nobody would recognise
+ * (a plain shield, a solid disc), so their tags keep the logo's colours.
+ */
+const ONE_COLOUR = new Set(["waverley_oaks", "az_western", "csun", "gym_it", "pepperdine", "swarthmore", "ymca_middlesex"]);
+
 function DeviceCluster({ org }: { org: Org }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [boxW, setBoxW] = useState(BOX_W);
@@ -142,8 +148,13 @@ function DeviceCluster({ org }: { org: Org }) {
   }, []);
 
   const s = boxW / BOX_W;
-  // Logos render as-is, the way the consumer header shows them.
-  const design = { primary: org.primaryColor, logoUrl: org.logoSrc, logoTreatment: "original" as const };
+  // The tag carries a logo as one light mark where the logo's shape
+  // survives being flattened, and as-is where it would turn into a blob.
+  const design = {
+    primary: org.primaryColor,
+    logoUrl: org.logoSrc,
+    logoTreatment: ONE_COLOUR.has(org.id) ? ("white" as const) : ("original" as const),
+  };
 
   // The phone screen crossfades between orgs; the tag and dashboard
   // glide their colors on their own.
