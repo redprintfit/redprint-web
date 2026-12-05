@@ -85,7 +85,7 @@ export function GymHero() {
             transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             className="mt-9"
           >
-            <OrderTagsButton />
+            <OrderTagsButton location="hero" />
           </motion.div>
         </Reveal>
 

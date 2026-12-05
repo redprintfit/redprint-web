@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ContactModal } from "@/components/ContactModal";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/constants";
+import { track } from "@/lib/analytics/track";
 import { scrollToVh } from "@/lib/lenis";
 import { SCROLL_TARGETS } from "@/lib/scrollTargets";
 
@@ -64,6 +65,7 @@ function StoreColumn({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => track("store_click", { store: store === "app" ? "app_store" : "google_play", location: "footer" })}
       className="group flex flex-col items-center gap-2"
     >
       <div

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Reveal } from "@/components/gyms/GymUI";
 import { Grain } from "@/components/effects/Grain";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics/track";
 import { useTheme } from "@/lib/useTheme";
 import { forGyms } from "@/lib/content/for-gyms";
 import { MODELS, buildSampleFacility, floorName, type Condition, type Facility, type Machine } from "@/lib/gyms/facility/sample";
@@ -222,6 +223,7 @@ export function FloorShowcase() {
   }, [isDark, accent]);
 
   const jump = (i: number) => {
+    track("floor_view_select", { view: SCENES[i].id });
     const l = live.current;
     l.scene = i;
     l.startedAt = l.clock;

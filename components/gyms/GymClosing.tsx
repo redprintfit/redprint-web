@@ -49,7 +49,7 @@ export function GymClosing() {
             technology to compete with any big-box chain, without the big-box budget.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <OrderTagsButton />
+            <OrderTagsButton location="closing" />
             <GhostButton href="https://calendly.com/mikeheitz/30min">
               Book a 20 minute call
             </GhostButton>

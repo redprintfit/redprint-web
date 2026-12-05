@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/constants";
+import { track } from "@/lib/analytics/track";
 
 /**
  * App-download modal — opened by the Download button in the Nav. Shows
@@ -18,6 +19,11 @@ export function DownloadModal({
   open: boolean;
   onClose: () => void;
 }) {
+  // Counted once each time the sheet opens, wherever it was opened from.
+  useEffect(() => {
+    if (open) track("download_open");
+  }, [open]);
+
   // Esc to close, body scroll lock while open.
   useEffect(() => {
     if (!open) return;
@@ -163,6 +169,7 @@ function StoreColumn({
       href={href}
       target="_blank"
       rel="noreferrer noopener"
+      onClick={() => track("store_click", { store: store === "app" ? "app_store" : "google_play", location: "modal" })}
       className="font-body group flex flex-col items-center gap-2 rounded-2xl p-3 transition hover:bg-[#ffffff]/[0.04] light:hover:bg-[#0a0a0a]/[0.04]"
     >
       {/* QR tile — inverted color scheme so the code stays high-contrast
