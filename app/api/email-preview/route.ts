@@ -4,6 +4,8 @@ import {
   memberAutoReplyTemplate,
   ownerAutoReplyTemplate,
 } from "@/lib/email/templates";
+import { weeklyReportTemplate } from "@/lib/email/weeklyReport";
+import { sampleWeeklyReport } from "@/lib/reports/weeklyReport";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/constants";
 
 /**
@@ -43,6 +45,11 @@ export async function GET(req: Request) {
     // Production sends use the absolute REQUEST_GYM_LOGO_URL env value.
     logoUrl: "/logos/redprint-logo-full.png",
   };
+
+  if (t === "weekly") {
+    const weekly = weeklyReportTemplate(sampleWeeklyReport(), { logoUrl: urls.logoUrl, analyticsUrl: "#" });
+    return new Response(weekly.html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+  }
 
   const built =
     t === "founder"
