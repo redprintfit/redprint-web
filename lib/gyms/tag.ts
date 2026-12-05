@@ -1,31 +1,41 @@
 /**
- * Geometry + color math for the Redprint hexagon tag.
+ * Geometry + color math for the Redprint tag.
  *
- * The physical tag is a flat-top hexagon (flat top and bottom edges,
- * vertices at left and right mid-height) with generously rounded
- * corners, filled with a gradient built from the gym's brand colors.
- * A regular flat-top hexagon has width / height = 2 / sqrt(3), which
- * matches the shipped tag art in /public/tags (373 x 340 ~= 1.097).
+ * The tag is a hexagon standing on a point (a vertex at the top and the
+ * bottom, flat sides left and right) with generously rounded corners: a
+ * dark case, and inside it a face in the gym's brand colors carrying a
+ * button near the top, the gym's logo, and the Redprint mark at the
+ * foot. A regular hexagon stood this way is sqrt(3) / 2 as wide as it
+ * is tall.
+ *
+ * (The tag art in /public/tags, used by the home page's scroll
+ * sequence, is the earlier flat-topped design.)
  */
 
-/** Tag viewBox. 1000 x 866 keeps the 2/sqrt(3) hexagon aspect. */
-export const TAG_VB_W = 1000;
-export const TAG_VB_H = 866;
+/** Tag viewBox. 866 x 1000 keeps the sqrt(3)/2 hexagon aspect. */
+export const TAG_VB_W = 866;
+export const TAG_VB_H = 1000;
+/** width / height. */
 export const TAG_ASPECT = TAG_VB_W / TAG_VB_H;
-
-/** Corner rounding, in viewBox units. Tuned against the shipped art. */
-const CORNER_R = 96;
 
 type Pt = [number, number];
 
 const HEX_POINTS: Pt[] = [
-  [250, 0],
-  [750, 0],
-  [1000, 433],
-  [750, 866],
-  [250, 866],
-  [0, 433],
+  [433, 0],
+  [866, 250],
+  [866, 750],
+  [433, 1000],
+  [0, 750],
+  [0, 250],
 ];
+/** How much of the tag the face takes; the rest, all round, is the case's rim. */
+const FACE_SCALE = 0.955;
+/** Corner rounding, in viewBox units. */
+const CASE_R = 128;
+const FACE_R = 118;
+
+/** Where the button sits on the face, in viewBox units. */
+export const TAG_BUTTON = { cx: 433, cy: 152, r: 58 };
 
 /**
  * Build an SVG path for a closed polygon with rounded corners.
@@ -73,8 +83,13 @@ const norm = (a: Pt): Pt => {
 const fmt = (p: Pt) => `${round(p[0])} ${round(p[1])}`;
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** The tag silhouette, precomputed — the shape never changes. */
-export const TAG_PATH = roundedPolygonPath(HEX_POINTS, CORNER_R);
+/** The tag's silhouette (its case), precomputed — the shape never changes. */
+export const TAG_PATH = roundedPolygonPath(HEX_POINTS, CASE_R);
+/** The face: the same hexagon, drawn in from the case all round. */
+export const TAG_FACE_PATH = roundedPolygonPath(
+  HEX_POINTS.map(([x, y]): Pt => [TAG_VB_W / 2 + (x - TAG_VB_W / 2) * FACE_SCALE, TAG_VB_H / 2 + (y - TAG_VB_H / 2) * FACE_SCALE]),
+  FACE_R,
+);
 
 /* ------------------------------------------------------------------ */
 /* Color helpers                                                       */
@@ -109,7 +124,7 @@ export function luminance(hex: string): number {
  * Foreground color that stays legible on `hex`. The 0.42 threshold sits
  * a little above the usual 0.5 midpoint because the tag's gradient
  * darkens toward its lower-right, so mid-tone brand colors still carry
- * white type comfortably.
+ * a light logo and mark comfortably.
  */
 export function readableOn(hex: string): "light" | "dark" {
   return luminance(hex) > 0.42 ? "dark" : "light";

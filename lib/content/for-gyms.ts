@@ -14,7 +14,9 @@ export type PhoneScreenKey =
 
 export type FeatureMedia =
   | { kind: "phone"; screen: PhoneScreenKey }
-  | { kind: "dashboard"; variant: "usage" | "messages" | "maintenance" };
+  | { kind: "dashboard"; variant: "messages" | "maintenance" }
+  /** The 3D floor model under its usage heat. */
+  | { kind: "floor" };
 
 export type GymFeature = {
   id: string;
@@ -33,6 +35,27 @@ export const forGyms = {
     ] as HeadlineLine[],
     subhead:
       "Redprint puts a branded tag on every machine in your gym. Members tap to train, and you get the engagement and equipment data behind it.",
+  },
+
+  floor: {
+    heading: "See your floor the way members use it.",
+    scenes: [
+      {
+        id: "heat",
+        label: "Usage heat map",
+        description: "Thirty days of taps, drawn on your own floor plan.",
+      },
+      {
+        id: "machine",
+        label: "Machine profiles",
+        description: "Hours, sessions and tag health for every machine.",
+      },
+      {
+        id: "status",
+        label: "Maintenance at a glance",
+        description: "Reported issues and weak tags, pinned where they are.",
+      },
+    ] as { id: "heat" | "machine" | "status"; label: string; description: string }[],
   },
 
   features: {
@@ -67,7 +90,7 @@ export const forGyms = {
       label: "Equipment data",
       title: "See which machines earn their floor space",
       description: "Every tap is a data point: busiest hours, untouched equipment, your next purchase.",
-      media: { kind: "dashboard", variant: "usage" },
+      media: { kind: "floor" },
     },
     {
       id: "challenges",

@@ -7,6 +7,7 @@ import { ExerciseRedprintView } from "@/components/phone/screens/ExerciseRedprin
 import { GroupChallengeDetailView } from "@/components/phone/screens/GroupChallengeDetailView";
 import { TierAchievementCongratulationsView } from "@/components/phone/screens/TierAchievementCongratulationsView";
 import { DashboardPanel } from "@/components/gyms/DashboardPanel";
+import { FloorMini } from "@/components/gyms/FloorMini";
 import { Reveal } from "@/components/gyms/GymUI";
 import { forGyms, type GymFeature, type PhoneScreenKey } from "@/lib/content/for-gyms";
 import { orgs, type Org } from "@/lib/content/orgs";
@@ -96,6 +97,10 @@ function FeatureCard({ feature, index }: { feature: GymFeature; index: number })
             <PhoneFrame width={PHONE_W}>
               {PHONE_SCREENS[feature.media.screen](SHOWCASE_ORG)}
             </PhoneFrame>
+          ) : feature.media.kind === "floor" ? (
+            // The floor fills the whole of what the text leaves: it has
+            // no frame of its own, so the model can be as large as the card allows.
+            <FloorMini className="self-stretch" />
           ) : (
             <DashboardPanel
               org={SHOWCASE_ORG}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GymHero } from "@/components/gyms/GymHero";
 import { TagStudio } from "@/components/gyms/TagStudio";
+import { FloorShowcase } from "@/components/gyms/FloorShowcase";
 import { GymFeatures } from "@/components/gyms/GymFeatures";
 import { GymClosing } from "@/components/gyms/GymClosing";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -33,6 +34,7 @@ export default function ForGymsPage() {
 
       <div className="relative">
         <GymHero />
+        <FloorShowcase />
         <TagStudio />
         <GymFeatures />
         <GymClosing />
