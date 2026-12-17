@@ -7,9 +7,6 @@
  * button near the top, the gym's logo, and the Redprint mark at the
  * foot. A regular hexagon stood this way is sqrt(3) / 2 as wide as it
  * is tall.
- *
- * (The tag art in /public/tags, used by the home page's scroll
- * sequence, is the earlier flat-topped design.)
  */
 
 /** Tag viewBox. 866 x 1000 keeps the sqrt(3)/2 hexagon aspect. */

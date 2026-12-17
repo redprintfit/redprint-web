@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { RedprintTag } from "@/components/gyms/RedprintTag";
+import { genericTagDesign } from "@/lib/gyms/orgTag";
+import { useTheme } from "@/lib/useTheme";
 import { PhoneFrame } from "@/components/phone/PhoneFrame";
 import { HomeWorkoutView } from "@/components/phone/screens/HomeWorkoutView";
 import { AIChatbotView } from "@/components/phone/screens/AIChatbotView";
@@ -290,21 +293,14 @@ function StepBlock({ step }: { step: Step }) {
 }
 
 function TagBadge() {
-  // Simple hex-tag illustration. Uses the page's currentColor (text-fg-base)
-  // via the SVG so it stays theme-aware without an image swap.
+  const isDark = useTheme() === "dark";
   return (
     <div className="relative flex h-[180px] w-[180px] items-center justify-center">
       <div
         aria-hidden
         className="border-fg-base/25 absolute inset-0 rounded-full border-2 border-dashed"
       />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/tags/generic.png"
-        alt=""
-        className="dark:invert-0 h-28 w-28 object-contain light:invert"
-        draggable={false}
-      />
+      <RedprintTag design={genericTagDesign(isDark)} width={108} />
     </div>
   );
 }
