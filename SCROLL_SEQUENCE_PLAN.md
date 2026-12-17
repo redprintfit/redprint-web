@@ -185,7 +185,7 @@ Adding a new phase after Step N:
 
 ## 6. Timeline (all phases with absolute vh)
 
-`TOTAL_VH = 5269` (was 5525 — trimmed across many vh-reduction passes). Scrollable = `TOTAL_VH - 100 = 5169`. Absolute vh below = raw `scrollYProgress × 5169`.
+`TOTAL_VH = 4235` (cut from 5269 in December 2026 so the whole sequence takes 20% less scrolling; every phase kept its share). Scrollable = `TOTAL_VH - 100 = 4135`. Absolute vh below predates that cut: it is raw `scrollYProgress × 5169`, so multiply by 0.8 for today's positions.
 
 `STEP1_LIMIT = 0.3316` (was 0.875 — dramatically smaller because Steps 2–6 + extras dominate the timeline).
 
