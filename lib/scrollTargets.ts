@@ -14,12 +14,12 @@
  *       × STEP1_LIMIT × (TOTAL_VH − 100)
  */
 export const SCROLL_TARGETS = {
-  howItWorks: 1360,
+  howItWorks: 1088,
   // Testimonials cards visible + dwell. Lands the user roughly midway
-  // between cards-flicker-reveal completion (TEST_CARDS_END ≈ 4473 vh)
-  // and the progress bar finishing (PROGRESS_BAR_END ≈ 4617 vh), so
+  // between cards-flicker-reveal completion (TEST_CARDS_END ≈ 3578 vh)
+  // and the progress bar finishing (PROGRESS_BAR_END ≈ 3694 vh), so
   // all six cards are on screen and readable.
-  testimonials: 4500,
+  testimonials: 3600,
 } as const;
 
 /**
@@ -28,8 +28,8 @@ export const SCROLL_TARGETS = {
  * button that scrolls to its step). The order matches the LABELS array
  * in `HowItWorksSteps.tsx`.
  *
- * Derivations (current constants: STEP1_LIMIT=0.3316, scrollable=5169,
- * step1_total=1714 vh):
+ * Derivations (current constants: STEP1_LIMIT=0.3316, scrollable=4135,
+ * step1_total=1371 vh):
  *   STEP[0] INTERACT WITH REDPRINT TAGS  — COLLAPSE_END × step1_total
  *   STEP[1] TAP-TO-TRACK                 — STEP2_TRANSITION_END × scrollable
  *   STEP[2] ON-DEMAND LEARNING           — STEP3_TRANSITION_END × scrollable
@@ -38,12 +38,12 @@ export const SCROLL_TARGETS = {
  *   STEP[5] VISUALIZE PROGRESS           — STEP6_TRANSITION_END × scrollable
  */
 export const STEP_TARGETS: readonly number[] = [
-  1473,
-  2030,
-  2466,
-  2836,
-  3241,
-  3625,
+  1178,
+  1624,
+  1973,
+  2269,
+  2593,
+  2900,
 ];
 
 /**

@@ -61,7 +61,12 @@ import { useTheme } from "@/lib/useTheme";
  * org/phone rotation stay live while the user scrolls through the panel
  * takeover.
  */
-const TOTAL_VH = 5269;
+// This is the sequence's overall pace. Every phase below is a fraction of
+// it, so changing it lengthens or shortens all of them equally. (It was
+// 5269; cut so the scrollable part is 20% shorter. The vh figures quoted in
+// the phase comments below predate that: multiply by 0.8.) The absolute
+// positions in lib/scrollTargets.ts must be scaled with it.
+const TOTAL_VH = 4235;
 // Buffer scroll runway (in vh) that sits BETWEEN the moment the
 // red footer panel reaches the top of the viewport and the moment
 // the silhouettes start appearing from the bottom. Lets the user
