@@ -9,6 +9,9 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
+import { RedprintTag, type TagDesign } from "@/components/gyms/RedprintTag";
+import { genericTagDesign, orgTagDesignById } from "@/lib/gyms/orgTag";
+import { TAG_ASPECT } from "@/lib/gyms/tag";
 import { useTheme } from "@/lib/useTheme";
 
 /**
@@ -21,18 +24,20 @@ import { useTheme } from "@/lib/useTheme";
  *    centre nudges each tag, with a spring-smoothed lag so the
  *    motion feels organic (per-tag sensitivity varies for parallax).
  *  - A coloured glow behind each tag matches its org's primary
- *    colour (gradients for the two orgs that use them).
+ *    colour.
+ *
+ * The tags themselves are the same component the /for-gyms hero shows.
  */
 
 type TagConfig = {
   id: string;
-  src: string;
-  glow: string; // CSS color or gradient
+  design: TagDesign;
+  glow: string; // CSS color
   /** Position in viewport: x (left%), y (top%). */
   position: { x: string; y: string };
   /** Per-tag mouse-track sensitivity in px (max translate). */
   parallax: number;
-  /** Tag width in px (hex aspect). */
+  /** Tag height in px; its width follows from the hex aspect. */
   size: number;
 };
 
@@ -40,10 +45,11 @@ type TagConfig = {
 const GENERIC_GLOW_DARK = "rgba(245, 241, 238, 0.7)";
 const GENERIC_GLOW_LIGHT = "rgba(10, 10, 10, 0.7)";
 
+// Glows are the orgs' primary colours; the design comes from the org.
 const TAGS: TagConfig[] = [
   {
     id: "waverley_oaks",
-    src: "/tags/waverley-oaks.png",
+    design: orgTagDesignById("waverley_oaks"),
     glow: "#ee5b26",
     position: { x: "30%", y: "33%" },
     parallax: 22,
@@ -51,7 +57,7 @@ const TAGS: TagConfig[] = [
   },
   {
     id: "swarthmore",
-    src: "/tags/swarthmore.png",
+    design: orgTagDesignById("swarthmore"),
     glow: "#a30c33",
     position: { x: "46%", y: "33%" },
     parallax: 28,
@@ -59,7 +65,7 @@ const TAGS: TagConfig[] = [
   },
   {
     id: "gym_it",
-    src: "/tags/gym-it.png",
+    design: orgTagDesignById("gym_it"),
     glow: "#005fbd",
     position: { x: "26%", y: "51%" },
     parallax: 18,
@@ -67,15 +73,16 @@ const TAGS: TagConfig[] = [
   },
   {
     id: "generic",
-    src: "/tags/generic.png",
-    glow: GENERIC_GLOW_DARK, // overridden per-theme inside the Tag
+    // Design and glow are overridden per theme in RedprintTags.
+    design: genericTagDesign(true),
+    glow: GENERIC_GLOW_DARK,
     position: { x: "38%", y: "51%" },
     parallax: 14,
     size: 145,
   },
   {
     id: "niagara",
-    src: "/tags/niagara.png",
+    design: orgTagDesignById("niagara"),
     glow: "#592d82",
     position: { x: "50%", y: "51%" },
     parallax: 26,
@@ -83,16 +90,16 @@ const TAGS: TagConfig[] = [
   },
   {
     id: "ymca_middlesex",
-    src: "/tags/ymca.png",
-    glow: "linear-gradient(135deg, #592d82 0%, #3c87c9 100%)",
+    design: orgTagDesignById("ymca_middlesex"),
+    glow: "#3c87c9",
     position: { x: "31%", y: "69%" },
     parallax: 20,
     size: 100,
   },
   {
     id: "suny_oswego",
-    src: "/tags/oswego.png",
-    glow: "linear-gradient(135deg, #00602e 0%, #fcc31a 100%)",
+    design: orgTagDesignById("suny_oswego"),
+    glow: "#00602e",
     position: { x: "45%", y: "69%" },
     parallax: 24,
     size: 100,
@@ -139,12 +146,13 @@ export function RedprintTags({
   return (
     <div className="pointer-events-none absolute inset-0 z-30">
       {TAGS.map((tag, i) => {
-        // The generic centerpiece flips its glow per theme: white halo
-        // in dark mode, black halo in light mode.
+        // The generic centerpiece flips per theme: white tag and halo
+        // in dark mode, black tag and halo in light mode.
         const config =
           tag.id === "generic"
             ? {
                 ...tag,
+                design: genericTagDesign(isDark),
                 glow: isDark ? GENERIC_GLOW_DARK : GENERIC_GLOW_LIGHT,
               }
             : tag;
@@ -160,7 +168,6 @@ export function RedprintTags({
             fadeOutP={fadeOutP}
             centerPosition={generic.position}
             isCentre={tag.id === "generic"}
-            isDark={isDark}
             placeP={placeP}
             placeTarget={placeTarget}
             centreFadeOutP={centreFadeOutP}
@@ -180,7 +187,6 @@ function Tag({
   fadeOutP,
   centerPosition,
   isCentre,
-  isDark,
   placeP,
   placeTarget,
   centreFadeOutP,
@@ -193,12 +199,11 @@ function Tag({
   fadeOutP?: MotionValue<number>;
   centerPosition: { x: string; y: string };
   isCentre: boolean;
-  isDark: boolean;
   placeP?: MotionValue<number>;
   placeTarget?: { x: string; y: string };
   centreFadeOutP?: MotionValue<number>;
 }) {
-  const { src, glow, position, parallax, size } = config;
+  const { design, glow, position, parallax, size } = config;
 
   // Bouncy scale-in tied to scroll progress (with small stagger).
   const scaleTarget = useTransform(progress, (p) => {
@@ -357,10 +362,6 @@ function Tag({
     },
   );
 
-  // The generic centerpiece PNG is light-on-dark; in LIGHT mode we
-  // invert the colours via a CSS filter so it reads as dark-on-light.
-  const invertForLight = isCentre && !isDark;
-
   return (
     <motion.div
       className="absolute"
@@ -375,6 +376,10 @@ function Tag({
         marginLeft: -halfTag,
         marginTop: -halfTag,
         scale,
+        // Paint each tag once and move that layer. The tag is drawn live
+        // (vector shape, filters, a logo), so repainting it on every
+        // frame of the float drops frames.
+        willChange: "transform",
         opacity: disappearOpacity,
         // Centre tag stacks ABOVE the surround tags so they slide
         // BEHIND it as the fade-out plays out.
@@ -395,13 +400,10 @@ function Tag({
           opacity: 0.55,
         }}
       />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt=""
-        draggable={false}
-        className="relative h-full w-full object-contain select-none"
-        style={invertForLight ? { filter: "invert(1)" } : undefined}
+      <RedprintTag
+        design={design}
+        width={size * TAG_ASPECT}
+        className="mx-auto select-none"
       />
     </motion.div>
   );

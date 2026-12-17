@@ -32,6 +32,8 @@ export type TagDesign = {
    * flattened; "original" keeps its colors.
    */
   logoTreatment?: "original" | "white" | "dark";
+  /** Leave out the Redprint mark at the foot, when the logo already is it. */
+  hideMark?: boolean;
 };
 
 /**
@@ -266,27 +268,29 @@ export function RedprintTag({
           </div>
         )}
 
-        <div
-          role="img"
-          aria-label="Redprint"
-          style={{
-            position: "absolute",
-            top: "83%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: "9.5em",
-            height: "9.5em",
-            backgroundColor: "currentColor",
-            WebkitMaskImage: "url(/logos/redprint-emblem.png)",
-            WebkitMaskSize: "contain",
-            WebkitMaskRepeat: "no-repeat",
-            WebkitMaskPosition: "center",
-            maskImage: "url(/logos/redprint-emblem.png)",
-            maskSize: "contain",
-            maskRepeat: "no-repeat",
-            maskPosition: "center",
-          }}
-        />
+        {!design.hideMark && (
+          <div
+            role="img"
+            aria-label="Redprint"
+            style={{
+              position: "absolute",
+              top: "83%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: "9.5em",
+              height: "9.5em",
+              backgroundColor: "currentColor",
+              WebkitMaskImage: "url(/logos/redprint-emblem.png)",
+              WebkitMaskSize: "contain",
+              WebkitMaskRepeat: "no-repeat",
+              WebkitMaskPosition: "center",
+              maskImage: "url(/logos/redprint-emblem.png)",
+              maskSize: "contain",
+              maskRepeat: "no-repeat",
+              maskPosition: "center",
+            }}
+          />
+        )}
       </div>
     </div>
   );
