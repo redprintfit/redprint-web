@@ -25,6 +25,8 @@ type Props = {
    * phone copies that fade their halo in separately from the body.
    */
   shadowless?: boolean;
+  /** Leave the time and battery off, for a screen recording that carries its own. */
+  bare?: boolean;
 };
 
 const DESIGN_WIDTH = 260;
@@ -42,6 +44,7 @@ export function PhoneFrame({
   screenBg = "bg-black light:bg-white",
   width = DESIGN_WIDTH,
   shadowless = false,
+  bare = false,
 }: Props) {
   const scale = width / DESIGN_WIDTH;
   const designHeight = DESIGN_WIDTH * (ASPECT_H / ASPECT_W);
@@ -79,6 +82,7 @@ export function PhoneFrame({
             <div
               className={cn(
                 "pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between px-5 pt-[6px] text-[8.5px] font-semibold",
+                bare && "hidden",
                 variant === "light"
                   ? "text-white"
                   : variant === "dark"
