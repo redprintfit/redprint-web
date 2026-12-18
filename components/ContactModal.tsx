@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { track } from "@/lib/analytics/track";
 
 /**
  * Contact modal — opens from the Hero "Contact us" CTA. Same visual
@@ -77,6 +78,7 @@ export function ContactModal({
         return;
       }
       setSubmitted(true);
+      track("contact_submit");
     } catch (err) {
       console.error("[contact-modal] submit failed", err);
       setSubmitError(

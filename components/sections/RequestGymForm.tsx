@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, useTransform, type MotionValue } from "framer-motion";
+import { track } from "@/lib/analytics/track";
 
 export function RequestGymForm({
   formTextP,
@@ -64,6 +65,7 @@ export function RequestGymForm({
         return;
       }
       setSubmitted(true);
+      track("request_gym_submit", { role: "member", location: "page_end" });
       setGym("");
       setLocation("");
       setEmail("");

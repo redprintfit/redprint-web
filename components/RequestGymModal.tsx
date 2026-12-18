@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { track } from "@/lib/analytics/track";
 
 type Role = "member" | "owner";
 
@@ -80,6 +81,7 @@ export function RequestGymModal({
         return;
       }
       setSubmitted(true);
+      track("request_gym_submit", { role, location: "modal" });
     } catch (err) {
       console.error("[request-gym-modal] submit failed", err);
       setSubmitError(
