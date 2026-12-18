@@ -432,7 +432,7 @@ export function Callout({
   eyebrow: string;
   tone: string;
   title: string;
-  value: string;
+  value: React.ReactNode;
   stem?: number;
 }) {
   return (

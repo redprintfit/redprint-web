@@ -58,6 +58,35 @@ export const forGyms = {
     ] as { id: "heat" | "machine" | "status"; label: string; description: string }[],
   },
 
+  how: {
+    heading: "How it works",
+    steps: [
+      {
+        id: "place",
+        label: "Tag every machine",
+        description: "Each machine gets a tag in your colors, linked to that exact piece of equipment.",
+      },
+      {
+        id: "tap",
+        label: "Members tap to learn",
+        description: "A tap with a phone plays a how-to video for that machine, filmed by your own trainers.",
+      },
+      {
+        id: "sense",
+        label: "The tag senses use",
+        description: "Its motion sensor picks up when someone is on the machine, so you see what really gets used.",
+      },
+    ] as { id: "place" | "tap" | "sense"; label: string; description: string }[],
+    /** A screen recording of the app, from the tap onward, with its first frame as a poster. Step two lasts as long as it does. */
+    recording: {
+      src: "/screens/leg-extension-recording.mp4",
+      poster: "/screens/leg-extension-recording.jpg",
+      /** Seconds in, when the trainer's video has taken over the screen: the note beside the phone waits for it. */
+      trainerAt: 3.1,
+      note: "Your trainers",
+    },
+  },
+
   features: {
     heading: "What your gym gets out of a tag.",
   },
