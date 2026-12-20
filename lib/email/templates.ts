@@ -36,7 +36,7 @@ type Urls = {
 
 const FOUNDER_SIGNATURE = "The Redprint team";
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => {
     switch (c) {
       case "&":

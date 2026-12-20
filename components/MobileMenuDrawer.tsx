@@ -4,8 +4,10 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { WEB_APP_URL } from "@/lib/constants";
+import { track } from "@/lib/analytics/track";
 
-/** One row in the drawer. Either navigates (`href`) or runs an action. */
+/** One row in the drawer. Either navigates (`href`) or runs an action; a
+ *  row that navigates may carry an action too, which runs first. */
 export type DrawerItem = {
   label: string;
   onClick?: () => void;
@@ -100,7 +102,10 @@ export function MobileMenuDrawer({
                   href={item.href}
                   target={item.newWindow ? "_blank" : undefined}
                   rel={item.newWindow ? "noopener noreferrer" : undefined}
-                  onClick={onClose}
+                  onClick={() => {
+                    item.onClick?.();
+                    onClose();
+                  }}
                   className="text-fg-base hover:text-fg-base/70 block py-2 text-center text-[2rem] font-black leading-none transition"
                   style={{ fontWeight: 900 }}
                 >
@@ -114,6 +119,7 @@ export function MobileMenuDrawer({
             )}
             <a
               href={WEB_APP_URL}
+              onClick={() => track("sign_in_click", { location: "menu" })}
               className="text-fg-base hover:text-fg-base/70 font-body mt-4 text-base font-semibold transition"
             >
               Sign in
